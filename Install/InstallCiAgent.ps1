@@ -20,7 +20,7 @@ if ($url[-1] -eq "/") {
 
 
 function InstallJava {
-    # Using Amzon Corretto (https://aws.amazon.com/corretto/) instead of Oracle Java
+    # Using Amazon Corretto (https://aws.amazon.com/corretto/) instead of Oracle Java
     # this avoids Windows Defender quarantine due to threat EUS:Win32/CustomEnterpriseBlock!cl
     $javaMsiName = "amazon-corretto-17-x64-windows-jdk.msi"
     $javaMsiPath = "C:\Install\"+$javaMsiName
@@ -154,10 +154,14 @@ function InstallGitLabRunner {
 function InstallGitHubRunner {
     # https://docs.github.com/en/actions/how-tos/manage-runners/self-hosted-runners/add-runners
     # download GitHub runner
-    $ver = "2.319.1"
-    $zipFile = "actions-runner-win-x64-$ver.zip"
-    $runnerUrl = "https://github.com/actions/runner/releases/download/v$ver/$zipFile"
-    Invoke-WebRequest -Uri $runnerUrl -OutFile "C:\Install\$zipFile"
+    $release = Invoke-RestMethod -Uri "https://api.github.com/repos/actions/runner/releases/latest"
+    $asset = $release.assets | Where-Object { $_.name -like "actions-runner-win-x64-*.zip" } | Select-Object -First 1
+    if (-not $asset) {
+        throw "Could not find a Windows x64 GitHub runner archive in release '$($release.tag_name)'."
+    }
+    Write-Host "Latest release: $($release.tag_name) ($($asset.name))"
+    $zipFile = $asset.name
+    Invoke-WebRequest -Uri $asset.browser_download_url -OutFile "C:\Install\$zipFile"
     # extract archive
     Add-Type -AssemblyName System.IO.Compression.FileSystem;
     [System.IO.Compression.ZipFile]::ExtractToDirectory("C:\Install\$zipFile", "C:\Dev")
