@@ -1,17 +1,23 @@
 Project to **automate building of Windows and Linux CI/CD build node images** using Packer automation scripts. The images can either be deployed on Amazon AWS or locally from Hyper-V images.
 
 ### Installed SW (Windows)
-* [CI agent](Install/InstallCiAgent.ps1) - Jenkins, GitHub or GitLab CI
-* [CMake](Install/InstallCMake.ps1)
-* [Docker](Install/InstallDocker.ps1)
-* [Git](Install/InstallGit.ps1)
-* [NuGet](Install/InstallNuGet.ps1)
-* [Packer](Install/InstallPacker.ps1) for self-hosting
-* [Python](Install/InstallPython.ps1)
-* [Qt](Install/InstallQt.ps1) (optional, version configurable)
-* [Visual Studio](Install/InstallVisualStudio.ps1) with C++, .Net workloads and WDK (version configurable)
-* [Wix and HeatWave](Install/InstallWix.ps1) for MSI packaging
-* DigiCert smtools for code signing
+| Module         | Version and script |
+|----------------|--------------------|
+| Jenkins CI     | [current version, amazon corretto 17](Install/InstallCiAgent.ps1) |
+| GitHub runner  | [latest](Install/InstallCiAgent.ps1) |
+| GitLab runner  | [current](Install/InstallCiAgent.ps1) |
+| CMake          | [latest](Install/InstallCMake.ps1) |
+| Docker         | [latest](Install/DownloadDocker.ps1) |
+| Git            | [latest](Install/InstallGit.ps1) |
+| JFrog CLI      | [latest](Install/ConfigureNuGet.ps1) |
+|Node.js, gulp.js| [latest v24](Install/InstallNode.ps1) |
+| NuGet          | [latest](Install/InstallNuGet.ps1) |
+| Packer         | [latest](Install/InstallPacker.ps1) |
+| Python         | [latest](Install/InstallPython.ps1) |
+| Qt             | [parameterized](Install/InstallQt.ps1) (optional) |
+| SonarQube CLI  | [latest](Install/InstallSonarQube.ps1) |
+| Visual Studio  | [parameterized](Install/InstallVisualStudio.ps1) with C++, .Net workloads and WDK |
+| Wix & HeatWave | [HeatWave 1.0.3](Install/InstallWix.ps1) for MSI packaging |
 
 ## AWS build instructions (Windows)
 Instructions to build a new Amazon AMI image:
@@ -78,7 +84,7 @@ Example "user data" for deferred Qt and CI agent configuration:
 ## Hyper-V build instructions (Windows)
 Instructions to build a local Hyper-V image:
 
-Edit `windows-builder.pkvars.hcl` as in AWS instructions above. In addition, set `HYPERV_SWITCH` to a switch with internet access.
+Edit `windows-builder.pkvars.hcl` as in AWS instructions above. In addition, set `HYPERV_SWITCH` to a switch with access to both the host computer running packer and internet.
 
 From an admin command prompt:
 ```

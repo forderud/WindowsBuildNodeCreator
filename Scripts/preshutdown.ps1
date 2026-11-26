@@ -6,6 +6,9 @@ $ErrorActionPreference = "Stop"
 
 Write-Host "Appx cleanup before sysprep..."
 
+Write-Host "Enabling automatic Windows Update..."
+& reg.exe import C:\Install\EnableAutomaticWindowsUpdate.reg
+
 # Remove per-user Microsoft Edge installations to prevent sysprep failures
 # DOC: https://learn.microsoft.com/en-us/troubleshoot/windows-client/setup-upgrade-and-drivers/sysprep-fails-remove-or-update-store-apps
 $packages = Get-AppxPackage -Name "Microsoft.MicrosoftEdge.*"

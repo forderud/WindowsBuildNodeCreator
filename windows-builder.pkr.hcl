@@ -32,7 +32,7 @@ variable "VISUAL_STUDIO" { # Visual Studio version
   default = "17/release" # "17/release.ltsc.17.6", "17/release", "16/release.16.7", "16/release"
 }
 
-variable "NUGET_REPO_URL" { # NuGet repo URL (optional)
+variable "NUGET_REPO_LIST" { # List of NuGet repo <name, URL> tuples (optional)
   type    = string
   default = ""
 }
@@ -50,6 +50,11 @@ variable "QT_VERSION" {
   default = "" # "qt5.5152 qt6.683"
 }
 variable "QT_INSTALLER_JWT_TOKEN" { # Qt license JWT token from %APPDATA%\Qt\qtaccount.ini (optional). The installation will be listed on https://account.qt.io/s/active-installation-list
+  type    = string
+  default = ""
+}
+
+variable "SONARQUBE_CLI_TOKEN" {
   type    = string
   default = ""
 }
@@ -175,7 +180,7 @@ build {
     # Configure NuGet for System account
     # Using scheduled task instead of PsExec, since HealthSOS images are blocking PsExec
     inline = [
-      "$action = New-ScheduledTaskAction -Execute 'Powershell.exe' -Argument \"-Command `\" `$env:NUGET_REPO_URL='${var.NUGET_REPO_URL}'; `$env:NUGET_REPO_USER='${var.NUGET_REPO_USER}'; `$env:NUGET_REPO_PW='${var.NUGET_REPO_PW}'; C:\\Install\\ConfigureNuGet.ps1 `\" \"",
+      "$action = New-ScheduledTaskAction -Execute 'Powershell.exe' -Argument \"-Command `\" `$env:NUGET_REPO_LIST='${var.NUGET_REPO_LIST}'; `$env:NUGET_REPO_USER='${var.NUGET_REPO_USER}'; `$env:NUGET_REPO_PW='${var.NUGET_REPO_PW}'; C:\\Install\\ConfigureNuGet.ps1 `\" \"",
       "Register-ScheduledTask -Action $action -User \"System\" -TaskName \"NuGet configure\" -Description \"Configure NuGet package sources\"",
       "Start-ScheduledTask -TaskName \"NuGet configure\"",
       "Unregister-ScheduledTask -TaskName \"NuGet configure\" -Confirm:$false"
@@ -195,21 +200,6 @@ build {
   }
 
   provisioner "powershell" {
-    inline = ["C:\\Install\\InstallCodeSigning.ps1"] # require: InstallPython & ConfigureBoxAuth
-  }
-
-  provisioner "powershell" {
-    # Configure code signing for System account
-    # Using scheduled task instead of PsExec, since HealthSOS images are blocking PsExec
-    inline = [
-      "$action = New-ScheduledTaskAction -Execute 'Powershell.exe' -Argument \"-File C:\\Install\\ConfigureCodeSigning.ps1 \"",
-      "Register-ScheduledTask -Action $action -User \"System\" -TaskName \"ConfigureCodeSigning\" -Description \"Configure code signing\"",
-      "Start-ScheduledTask -TaskName \"ConfigureCodeSigning\"",
-      "Unregister-ScheduledTask -TaskName \"ConfigureCodeSigning\" -Confirm:$false"
-    ]
-  }
-
-  provisioner "powershell" {
     inline = ["C:\\Install\\InstallCMake.ps1"]
   }
 
@@ -220,6 +210,25 @@ build {
 
   provisioner "powershell" {
     inline = ["C:\\Install\\InstallGit.ps1"]
+  }
+
+  provisioner "powershell" {
+    inline = ["C:\\Install\\InstallNode.ps1"]
+  }
+
+  provisioner "powershell" {
+    inline = ["C:\\Install\\InstallSonarQube.ps1"]
+  }
+
+  provisioner "powershell" {
+    # Configure SonarQube for System account
+    # Using scheduled task instead of PsExec, since HealthSOS images are blocking PsExec
+    inline = [
+      "$action = New-ScheduledTaskAction -Execute 'Powershell.exe' -Argument \"-Command `\" `$env:SONARQUBE_CLI_TOKEN='${var.SONARQUBE_CLI_TOKEN}'; C:\\Install\\ConfigureSonarQube.ps1 `\" \"",
+      "Register-ScheduledTask -Action $action -User \"System\" -TaskName \"ConfigureSonarQube\" -Description \"Configure SonarQube\"",
+      "Start-ScheduledTask -TaskName \"ConfigureSonarQube\"",
+      "Unregister-ScheduledTask -TaskName \"ConfigureSonarQube\" -Confirm:$false"
+    ]
   }
 
   provisioner "powershell" {
